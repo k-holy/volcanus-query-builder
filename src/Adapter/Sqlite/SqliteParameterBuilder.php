@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -82,25 +82,7 @@ class SqliteParameterBuilder extends AbstractParameterBuilder implements Paramet
      */
     public function toFloat(mixed $value, ?string $type = null): string
     {
-        if (!isset($value)) {
-            return 'NULL';
-        }
-        if (is_int($value) || is_float($value)) {
-            return (string)floatval($value);
-        }
-        if (is_string($value)) {
-            if (strlen($value) === 0) {
-                return 'NULL';
-            }
-            if ($value === QueryBuilder::MIN) {
-                return '-9223372036854775808';
-            }
-            if ($value === QueryBuilder::MAX) {
-                return '9223372036854775807';
-            }
-            return $value;
-        }
-        return (string)$value;
+        return $this->toFloatLiteral($value, '-9223372036854775808', '9223372036854775807');
     }
 
     /**
@@ -175,7 +157,7 @@ class SqliteParameterBuilder extends AbstractParameterBuilder implements Paramet
                     31
                 );
             }
-            return sprintf("date('%s')", $value);
+            return sprintf("date(%s)", $this->driver->quote($value));
         }
 
         // array
@@ -237,7 +219,7 @@ class SqliteParameterBuilder extends AbstractParameterBuilder implements Paramet
             if ($value === QueryBuilder::MAX) {
                 return "datetime('9999-12-31 23:59:59')";
             }
-            return "datetime('{$value}')";
+            return sprintf("datetime(%s)", $this->driver->quote($value));
         }
 
         // array

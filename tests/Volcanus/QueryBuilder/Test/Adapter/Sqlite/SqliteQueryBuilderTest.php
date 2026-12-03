@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -299,7 +299,7 @@ class SqliteQueryBuilderTest extends TestCase
             new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()))
         );
         $this->assertEquals(
-            "strftime('%Y-%m-%d %H:%i:%s', birthday) AS \"birthday\"",
+            "strftime('%Y-%m-%d %H:%M:%S', birthday) AS \"birthday\"",
             $builder->expression('birthday', 'timestamp')
         );
     }
@@ -311,7 +311,7 @@ class SqliteQueryBuilderTest extends TestCase
             new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()))
         );
         $this->assertEquals(
-            "strftime('%Y-%m-%d %H:%i:%s', birthday) AS \"birthday_formatted\"",
+            "strftime('%Y-%m-%d %H:%M:%S', birthday) AS \"birthday_formatted\"",
             $builder->expression('birthday', 'timestamp', 'birthday_formatted')
         );
     }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -46,7 +46,22 @@ class SqliteExpressionBuilderTest extends TestCase
     public function testAsTimestamp()
     {
         $builder = new SqliteExpressionBuilder();
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', name)", $builder->asTimestamp('name'));
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', name)", $builder->asTimestamp('name'));
+    }
+
+
+    public function testResultColumnEscapeAlias()
+    {
+        $builder = new SqliteExpressionBuilder();
+        $this->assertEquals('users.name AS "a""b"', $builder->resultColumn('users.name', 'a"b'));
+    }
+
+    public function testAsTimestampFormatIsSupportedBySqlite()
+    {
+        $builder = new SqliteExpressionBuilder();
+        $pdo = new \PDO('sqlite::memory:');
+        $value = $pdo->query('SELECT ' . $builder->asTimestamp("'2013-01-02 03:04:05'"))->fetchColumn();
+        $this->assertEquals('2013-01-02 03:04:05', $value);
     }
 
 }
