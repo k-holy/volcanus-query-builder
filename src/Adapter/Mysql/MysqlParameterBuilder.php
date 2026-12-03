@@ -66,7 +66,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
         if (is_string($value) && strlen($value) === 0) {
             return 'NULL';
         }
-        return $this->driver->quote($value);
+        return $this->driver->quote($this->toQuotableString($value));
     }
 
     /**
@@ -413,7 +413,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
                 return 'NULL';
             }
             // 座標値は数値のみ許可する (SQLインジェクション対策)
-            if (!is_numeric($value[0]) || !is_numeric($value[1])) {
+            if (!$this->isFiniteNumeric($value[0]) || !$this->isFiniteNumeric($value[1])) {
                 throw new \InvalidArgumentException(
                     'The value is invalid toGeometry(), coordinates must be numeric.'
                 );
