@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -511,6 +511,33 @@ class SqliteParameterBuilderTest extends TestCase
             new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor())
         );
         $this->assertEquals('NULL', $builder->toBool(''));
+    }
+
+
+    public function testToIntRaiseExceptionWhenValueIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $builder->toInt('1 OR 1=1');
+    }
+
+    public function testToFloatRaiseExceptionWhenValueIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $builder->toFloat('1 OR 1=1');
+    }
+
+    public function testToDateEscapeString()
+    {
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $this->assertEquals("date('2013-01-02'') OR 1=1 OR date(''')", $builder->toDate("2013-01-02') OR 1=1 OR date('"));
+    }
+
+    public function testToTimestampEscapeString()
+    {
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $this->assertEquals("datetime('2013-01-02'') OR 1=1 OR datetime(''')", $builder->toTimestamp("2013-01-02') OR 1=1 OR datetime('"));
     }
 
 }

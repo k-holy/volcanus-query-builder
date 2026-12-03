@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -53,6 +53,13 @@ class MysqlExpressionBuilderTest extends TestCase
     {
         $builder = new MysqlExpressionBuilder();
         $this->assertEquals("ST_AsText(name)", $builder->asGeometry('name'));
+    }
+
+
+    public function testResultColumnEscapeAlias()
+    {
+        $builder = new MysqlExpressionBuilder();
+        $this->assertEquals('users.name AS `a``b`', $builder->resultColumn('users.name', 'a`b'));
     }
 
 }

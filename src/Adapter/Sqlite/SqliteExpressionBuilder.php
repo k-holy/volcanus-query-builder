@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -42,7 +42,7 @@ class SqliteExpressionBuilder implements ExpressionBuilderInterface
      */
     public function resultColumn(string $expr, ?string $alias = null): string
     {
-        return (is_string($alias) && strlen($alias) >= 1) ? $expr . ' AS "' . $alias . '"' : $expr;
+        return (is_string($alias) && strlen($alias) >= 1) ? $expr . ' AS "' . str_replace('"', '""', $alias) . '"' : $expr;
     }
 
     /**
@@ -67,12 +67,13 @@ class SqliteExpressionBuilder implements ExpressionBuilderInterface
      */
     public function asTimestamp(string $name): string
     {
+        // SQLiteのstrftime()では分は %M、秒は %S (%i は未対応、%s はUNIX時間)
         $format = '%Y' . self::$dateDelimiter
             . '%m' . self::$dateDelimiter
             . '%d' . self::$dateTimeDelimiter
             . '%H' . self::$timeDelimiter
-            . '%i' . self::$timeDelimiter
-            . '%s';
+            . '%M' . self::$timeDelimiter
+            . '%S';
         return sprintf("strftime('%s', %s)", $format, $name);
     }
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -81,7 +81,7 @@ SQL
         $facade = new Facade($this->getDriver(), $this->getBuilder());
         $this->assertEquals('test.id AS "id"', $facade->expression('test.id', 'int', "id"));
         $this->assertEquals('test.name AS "name"', $facade->expression('test.name', 'text', "name"));
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"updated_at_formatted\"", $facade->expression('test.updated_at', 'datetime', "updated_at_formatted"));
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"updated_at_formatted\"", $facade->expression('test.updated_at', 'datetime', "updated_at_formatted"));
     }
 
     public function testExpressionWithoutType()
@@ -97,7 +97,7 @@ SQL
         $facade = new Facade($this->getDriver(), $this->getBuilder());
         $this->assertEquals('test.id', $facade->expression('test.id', 'int'));
         $this->assertEquals('test.name', $facade->expression('test.name', 'text'));
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"test.updated_at\"", $facade->expression('test.updated_at', 'datetime'));
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"test.updated_at\"", $facade->expression('test.updated_at', 'datetime'));
     }
 
     public function testExpressionWithNullAlias()
@@ -105,7 +105,7 @@ SQL
         $facade = new Facade($this->getDriver(), $this->getBuilder());
         $this->assertEquals('test.id', $facade->expression('test.id', 'int', null));
         $this->assertEquals('test.name', $facade->expression('test.name', 'text', null));
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"test.updated_at\"", $facade->expression('test.updated_at', 'datetime', null));
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"test.updated_at\"", $facade->expression('test.updated_at', 'datetime', null));
     }
 
     public function testExpressions()
@@ -114,7 +114,7 @@ SQL
         $expressions = $facade->expressions('test');
         $this->assertEquals('test.id AS "id"', $expressions['id']);
         $this->assertEquals('test.name AS "name"', $expressions['name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"updated_at\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"updated_at\"", $expressions['updated_at']);
     }
 
     public function testExpressionsEnableCamelize()
@@ -125,7 +125,7 @@ SQL
         $expressions = $facade->expressions('users');
         $this->assertEquals('users.user_id AS "userId"', $expressions['user_id']);
         $this->assertEquals('users.user_name AS "userName"', $expressions['user_name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', users.updated_at) AS \"updatedAt\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', users.updated_at) AS \"updatedAt\"", $expressions['updated_at']);
         $this->assertEquals('users.this_column_name_is_very_long AS "thisColumnNameIsVeryLong"', $expressions['this_column_name_is_very_long']);
     }
 
@@ -135,7 +135,7 @@ SQL
         $expressions = $facade->expressions('test', 't01');
         $this->assertEquals('t01.id AS "id"', $expressions['id']);
         $this->assertEquals('t01.name AS "name"', $expressions['name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', t01.updated_at) AS \"updated_at\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', t01.updated_at) AS \"updated_at\"", $expressions['updated_at']);
     }
 
     public function testExpressionsWithTableAliasEnableCamelize()
@@ -146,7 +146,7 @@ SQL
         $expressions = $facade->expressions('users', 'us1');
         $this->assertEquals('us1.user_id AS "userId"', $expressions['user_id']);
         $this->assertEquals('us1.user_name AS "userName"', $expressions['user_name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', us1.updated_at) AS \"updatedAt\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', us1.updated_at) AS \"updatedAt\"", $expressions['updated_at']);
         $this->assertEquals('us1.this_column_name_is_very_long AS "thisColumnNameIsVeryLong"', $expressions['this_column_name_is_very_long']);
     }
 
@@ -177,7 +177,7 @@ SQL
         $expressions = $facade->expressions('test', null, null, ['updated_at' => 'updated_at_formatted']);
         $this->assertEquals('test.id AS "id"', $expressions['id']);
         $this->assertEquals('test.name AS "name"', $expressions['name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"updated_at_formatted\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"updated_at_formatted\"", $expressions['updated_at']);
     }
 
     public function testExpressionsWithColumnAliasesEnableCamelize()
@@ -188,7 +188,7 @@ SQL
         $expressions = $facade->expressions('users', null, null, ['updatedAt' => 'updatedAtFormatted']);
         $this->assertEquals('users.user_id AS "userId"', $expressions['user_id']);
         $this->assertEquals('users.user_name AS "userName"', $expressions['user_name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', users.updated_at) AS \"updatedAtFormatted\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', users.updated_at) AS \"updatedAtFormatted\"", $expressions['updated_at']);
         $this->assertEquals('users.this_column_name_is_very_long AS "thisColumnNameIsVeryLong"', $expressions['this_column_name_is_very_long']);
     }
 
@@ -199,7 +199,7 @@ SQL
         $expressions = $facade->expressions('test', null, null, null);
         $this->assertEquals('test.id AS "id"', $expressions['id']);
         $this->assertEquals('test.name AS "name"', $expressions['name']);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS \"updated_at\"", $expressions['updated_at']);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS \"updated_at\"", $expressions['updated_at']);
     }
 
     public function testParameter()
@@ -365,7 +365,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 SQL
             , $facade->selectSyntax('test')
         );
@@ -378,7 +378,7 @@ SQL
 SELECT
 t01.id AS "id",
 t01.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', t01.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', t01.updated_at) AS "updated_at"
 SQL
             , $facade->selectSyntax('test', 't01')
         );
@@ -391,7 +391,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 SQL
             , $facade->selectSyntax('test', null)
         );
@@ -416,7 +416,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at_formatted"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at_formatted"
 SQL
             , $facade->selectSyntax('test', null, null, ['updated_at' => 'updated_at_formatted'])
         );
@@ -429,7 +429,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 SQL
             , $facade->selectSyntax('test', null, null, null)
         );
@@ -475,7 +475,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 FROM
 test
 SQL
@@ -490,7 +490,7 @@ SQL
 SELECT
 t01.id AS "id",
 t01.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', t01.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', t01.updated_at) AS "updated_at"
 FROM
 test t01
 SQL
@@ -505,7 +505,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 FROM
 test
 WHERE
@@ -536,7 +536,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at_formatted"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at_formatted"
 FROM
 test
 SQL
@@ -551,7 +551,7 @@ SQL
 SELECT
 test.id AS "id",
 test.name AS "name",
-strftime('%Y-%m-%d %H:%i:%s', test.updated_at) AS "updated_at"
+strftime('%Y-%m-%d %H:%M:%S', test.updated_at) AS "updated_at"
 FROM
 test
 SQL
@@ -568,7 +568,7 @@ SQL
 SELECT
 users.user_id AS "userId",
 users.user_name AS "userName",
-strftime('%Y-%m-%d %H:%i:%s', users.updated_at) AS "updatedAt",
+strftime('%Y-%m-%d %H:%M:%S', users.updated_at) AS "updatedAt",
 users.this_column_name_is_very_long AS "thisColumnNameIsVeryLong"
 FROM
 users
@@ -1058,7 +1058,7 @@ SQL
         $facade = new Facade($this->getDriver(), $this->getBuilder());
         $orders = ['updated_at DESC', 'user_id DESC'];
         $expressions = $facade->orderByExpressions('users', null, $orders);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', users.updated_at) DESC", $expressions[0]);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', users.updated_at) DESC", $expressions[0]);
         $this->assertEquals('users.user_id DESC', $expressions[1]);
     }
 
@@ -1069,7 +1069,7 @@ SQL
         $facade->enableCamelize(true);
         $orders = ['updatedAt DESC', 'userId DESC'];
         $expressions = $facade->orderByExpressions('users', null, $orders);
-        $this->assertEquals("strftime('%Y-%m-%d %H:%i:%s', users.updated_at) DESC", $expressions[0]);
+        $this->assertEquals("strftime('%Y-%m-%d %H:%M:%S', users.updated_at) DESC", $expressions[0]);
         $this->assertEquals('users.user_id DESC', $expressions[1]);
     }
 
@@ -1156,6 +1156,25 @@ SQL
         $facade = new Facade($this->getDriver(), $this->getBuilder());
         $this->assertEquals('\\%Foo\\%', $facade->escapeLikePattern('%Foo%'));
         $this->assertEquals('\\_Foo\\_', $facade->escapeLikePattern('_Foo_'));
+    }
+
+
+    public function testWhereExpressionsRaiseExceptionWhenIntValueIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $facade = new Facade($this->getDriver(), $this->getBuilder());
+        $facade->whereExpressions('test', null, [
+            'id' => '1 OR 1=1',
+        ]);
+    }
+
+    public function testWhereExpressionsEscapeDatetimeValue()
+    {
+        $facade = new Facade($this->getDriver(), $this->getBuilder());
+        $expressions = $facade->whereExpressions('test', null, [
+            'updated_at' => "x') OR 1=1 OR datetime('",
+        ]);
+        $this->assertEquals("test.updated_at = datetime('x'') OR 1=1 OR datetime(''')", $expressions[0]);
     }
 
 }
