@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -52,6 +52,11 @@ class QueryBuilder
         $queryBuilderClass = sprintf('%s\\%sQueryBuilder', $namespace, $driverName);
         $expressionBuilderClass = sprintf('%s\\%sExpressionBuilder', $namespace, $driverName);
         $parameterBuilderClass = sprintf('%s\\%sParameterBuilder', $namespace, $driverName);
+        if (!class_exists($queryBuilderClass)) {
+            throw new \RuntimeException(
+                sprintf('Could not create QueryBuilder, unsupported driverName "%s".', $driver->getDriverName())
+            );
+        }
         return new $queryBuilderClass(
             new $expressionBuilderClass(),
             new $parameterBuilderClass($driver)

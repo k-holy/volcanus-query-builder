@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -8,6 +8,7 @@
 
 namespace Volcanus\QueryBuilder\Test\Adapter\Mysql;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Volcanus\QueryBuilder\QueryBuilder;
 use Volcanus\QueryBuilder\Adapter\Mysql\MysqlParameterBuilder;
@@ -781,6 +782,115 @@ class MysqlParameterBuilderTest extends TestCase
             new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor())
         );
         $builder->toGeometry(new \stdClass());
+    }
+
+
+    public function testToIntNumericString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('123', $builder->toInt('123'));
+        $this->assertEquals('-123', $builder->toInt('-123'));
+        $this->assertEquals('123', $builder->toInt(' 123 '));
+        $this->assertEquals('9223372036854775807', $builder->toBigInt('9223372036854775807'));
+        $this->assertEquals('1', $builder->toInt('1.9'));
+    }
+
+    public function testToIntBool()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('1', $builder->toInt(true));
+        $this->assertEquals('0', $builder->toInt(false));
+    }
+
+    public function testToIntNullString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('NULL', $builder->toInt('NULL'));
+    }
+
+    #[DataProvider('provideInvalidNumbers')]
+    public function testToIntRaiseExceptionWhenValueIsNotNumeric(mixed $value)
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toInt($value);
+    }
+
+    #[DataProvider('provideInvalidNumbers')]
+    public function testToFloatRaiseExceptionWhenValueIsNotNumeric(mixed $value)
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toFloat($value);
+    }
+
+    public static function provideInvalidNumbers(): array
+    {
+        return [
+            ['1 OR 1=1'],
+            ['1; DROP TABLE users'],
+            ['abc'],
+            [[1]],
+            [new \stdClass()],
+            [INF],
+            [NAN],
+        ];
+    }
+
+    public function testToFloatNumericString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('1.5', $builder->toFloat('1.5'));
+        $this->assertEquals('-1.5E+3', $builder->toFloat('-1.5E+3'));
+        $this->assertEquals('NULL', $builder->toFloat('NULL'));
+    }
+
+    public function testToDateEscapeString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("STR_TO_DATE('2013-01-02'' OR 1=1 OR ''', '%Y-%m-%d')", $builder->toDate("2013-01-02' OR 1=1 OR '"));
+    }
+
+    public function testToTimestampEscapeString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("STR_TO_DATE('2013-01-02'' OR 1=1 OR ''', '%Y-%m-%d %H:%i:%s')", $builder->toTimestamp("2013-01-02' OR 1=1 OR '"));
+    }
+
+    public function testToTimeEscapeString()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("'03:04:05'' OR 1=1 OR '''", $builder->toTime("03:04:05' OR 1=1 OR '"));
+    }
+
+    public function testToGeometryRaiseExceptionWhenCoordinatesAreNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toGeometry("139.744858 35.675888)'), (SELECT 1");
+    }
+
+
+    public function testToTextRaiseExceptionWhenValueIsNotFinite()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toText(NAN);
+    }
+
+    public function testToTextScalarValues()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("'1'", $builder->toText(1));
+        $this->assertEquals("'1.5'", $builder->toText(1.5));
+        $this->assertEquals("'1'", $builder->toText(true));
+    }
+
+    public function testToGeometryRaiseExceptionWhenCoordinatesAreNotFinite()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toGeometry([NAN, 35.675888]);
     }
 
 }

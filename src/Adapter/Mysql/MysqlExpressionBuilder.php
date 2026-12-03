@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -42,7 +42,7 @@ class MysqlExpressionBuilder implements ExpressionBuilderInterface
      */
     public function resultColumn(string $expr, ?string $alias = null): string
     {
-        return (is_string($alias) && strlen($alias) >= 1) ? $expr . ' AS `' . $alias . '`' : $expr;
+        return (is_string($alias) && strlen($alias) >= 1) ? $expr . ' AS `' . str_replace('`', '``', $alias) . '`' : $expr;
     }
 
     /**

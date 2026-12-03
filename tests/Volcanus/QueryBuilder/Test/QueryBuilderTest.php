@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -42,6 +42,16 @@ class QueryBuilderTest extends TestCase
                 )
             )
         );
+    }
+
+
+    public function testFactoryRaiseExceptionWhenDriverIsNotSupported()
+    {
+        $this->expectException(\RuntimeException::class);
+        $pdo = $this->createMock(\PDO::class);
+        $pdo->method('getAttribute')
+            ->willReturn('pgsql');
+        QueryBuilder::factory(new PdoDriver($pdo));
     }
 
 }

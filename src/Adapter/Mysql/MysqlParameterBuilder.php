@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -66,7 +66,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
         if (is_string($value) && strlen($value) === 0) {
             return 'NULL';
         }
-        return $this->driver->quote($value);
+        return $this->driver->quote($this->toQuotableString($value));
     }
 
     /**
@@ -101,25 +101,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
      */
     public function toFloat(mixed $value, ?string $type = null): string
     {
-        if (!isset($value)) {
-            return 'NULL';
-        }
-        if (is_int($value) || is_float($value)) {
-            return (string)floatval($value);
-        }
-        if (is_string($value)) {
-            if (strlen($value) === 0) {
-                return 'NULL';
-            }
-            if ($value === QueryBuilder::MIN) {
-                return "'-3.402823466E+38'";
-            }
-            if ($value === QueryBuilder::MAX) {
-                return "'3.402823466E+38'";
-            }
-            return $value;
-        }
-        return (string)$value;
+        return $this->toFloatLiteral($value, "'-3.402823466E+38'", "'3.402823466E+38'");
     }
 
     /**
@@ -208,7 +190,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
                     $format
                 );
             }
-            return sprintf("STR_TO_DATE('%s', '%s')", $value, $format);
+            return sprintf("STR_TO_DATE(%s, '%s')", $this->driver->quote($value), $format);
         }
 
         // array
@@ -310,7 +292,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
                     $format
                 );
             }
-            return sprintf("STR_TO_DATE('%s', '%s')", $value, $format);
+            return sprintf("STR_TO_DATE(%s, '%s')", $this->driver->quote($value), $format);
         }
 
         // array
@@ -381,7 +363,7 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
             if ($value === QueryBuilder::MAX) {
                 return "'23:59:59'";
             }
-            return sprintf("'%s'", $value);
+            return $this->driver->quote($value);
         }
 
         // array
@@ -430,7 +412,13 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
             if (!isset($value[0]) || !isset($value[1])) {
                 return 'NULL';
             }
-            return sprintf("ST_GeomFromText('POINT(%s %s)')", $value[0], $value[1]);
+            // 座標値は数値のみ許可する (SQLインジェクション対策)
+            if (!$this->isFiniteNumeric($value[0]) || !$this->isFiniteNumeric($value[1])) {
+                throw new \InvalidArgumentException(
+                    'The value is invalid toGeometry(), coordinates must be numeric.'
+                );
+            }
+            return sprintf("ST_GeomFromText('POINT(%s %s)')", trim((string)$value[0]), trim((string)$value[1]));
         }
 
         throw new \InvalidArgumentException(
