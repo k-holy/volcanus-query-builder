@@ -51,7 +51,7 @@ class SqliteParameterBuilder extends AbstractParameterBuilder implements Paramet
         if (is_string($value) && strlen($value) === 0) {
             return 'NULL';
         }
-        return $this->driver->quote($value);
+        return $this->driver->quote($this->toQuotableString($value));
     }
 
     /**

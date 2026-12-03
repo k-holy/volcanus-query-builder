@@ -870,4 +870,27 @@ class MysqlParameterBuilderTest extends TestCase
         $builder->toGeometry("139.744858 35.675888)'), (SELECT 1");
     }
 
+
+    public function testToTextRaiseExceptionWhenValueIsNotFinite()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toText(NAN);
+    }
+
+    public function testToTextScalarValues()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("'1'", $builder->toText(1));
+        $this->assertEquals("'1.5'", $builder->toText(1.5));
+        $this->assertEquals("'1'", $builder->toText(true));
+    }
+
+    public function testToGeometryRaiseExceptionWhenCoordinatesAreNotFinite()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toGeometry([NAN, 35.675888]);
+    }
+
 }

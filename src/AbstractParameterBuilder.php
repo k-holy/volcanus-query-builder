@@ -118,7 +118,13 @@ abstract class AbstractParameterBuilder implements ParameterBuilderInterface
             $value = (float)$value;
         }
         if (is_float($value)) {
-            if (!is_finite($value) || $value < PHP_INT_MIN || $value >= PHP_INT_MAX) {
+            // NAN/INF は文字列に変換すると PHP 8.5 で警告になるため、メッセージに値を含めない
+            if (!is_finite($value)) {
+                throw new \InvalidArgumentException(
+                    'The value is not a finite number.'
+                );
+            }
+            if ($value < PHP_INT_MIN || $value >= PHP_INT_MAX) {
                 throw new \InvalidArgumentException(
                     sprintf('The value "%s" is out of integer range.', $value)
                 );
@@ -149,9 +155,10 @@ abstract class AbstractParameterBuilder implements ParameterBuilderInterface
             return $value ? '1' : '0';
         }
         if (is_int($value) || is_float($value)) {
+            // NAN/INF は文字列に変換すると PHP 8.5 で警告になるため、メッセージに値を含めない
             if (is_float($value) && !is_finite($value)) {
                 throw new \InvalidArgumentException(
-                    sprintf('The value "%s" is not a finite number.', $value)
+                    'The value is not a finite number.'
                 );
             }
             return (string)floatval($value);
@@ -179,6 +186,54 @@ abstract class AbstractParameterBuilder implements ParameterBuilderInterface
         }
         throw new \InvalidArgumentException(
             sprintf('The value is invalid for float, type:%s', get_debug_type($value))
+        );
+    }
+
+
+    /**
+     * 値が有限の数値 (NAN/INF を除く数値または数値文字列) かどうかを返します。
+     *
+     * @param mixed $value 値
+     * @return bool
+     */
+    protected function isFiniteNumeric(mixed $value): bool
+    {
+        if (is_float($value)) {
+            return is_finite($value);
+        }
+        return is_int($value) || (is_string($value) && is_numeric($value));
+    }
+
+    /**
+     * 文字列としてクォートする値を検証して文字列で返します。
+     *
+     * @param mixed $value 値
+     * @return string
+     * @throws \InvalidArgumentException 文字列に変換できない値の場合
+     */
+    protected function toQuotableString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+        if (is_int($value)) {
+            return (string)$value;
+        }
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+        // NAN/INF は文字列に変換すると PHP 8.5 で警告になるため受け付けない
+        if (is_float($value)) {
+            if (!is_finite($value)) {
+                throw new \InvalidArgumentException('The value is not a finite number.');
+            }
+            return (string)$value;
+        }
+        if ($value instanceof \Stringable) {
+            return (string)$value;
+        }
+        throw new \InvalidArgumentException(
+            sprintf('The value is invalid for text, type:%s', get_debug_type($value))
         );
     }
 
