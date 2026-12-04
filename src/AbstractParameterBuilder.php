@@ -84,6 +84,10 @@ abstract class AbstractParameterBuilder implements ParameterBuilderInterface
      */
     protected function toIntLiteral(mixed $value, string $min, string $max): string
     {
+        // 文字列に変換できるオブジェクト (フォーム要素など) は、文字列として検証する
+        if ($value instanceof \Stringable) {
+            $value = (string)$value;
+        }
         if (!isset($value)) {
             return 'NULL';
         }
@@ -148,6 +152,10 @@ abstract class AbstractParameterBuilder implements ParameterBuilderInterface
      */
     protected function toFloatLiteral(mixed $value, string $min, string $max): string
     {
+        // 文字列に変換できるオブジェクト (フォーム要素など) は、文字列として検証する
+        if ($value instanceof \Stringable) {
+            $value = (string)$value;
+        }
         if (!isset($value)) {
             return 'NULL';
         }
