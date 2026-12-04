@@ -412,6 +412,12 @@ class MysqlParameterBuilder extends AbstractParameterBuilder implements Paramete
             if (!isset($value[0]) || !isset($value[1])) {
                 return 'NULL';
             }
+            // 文字列に変換できるオブジェクト (フォーム要素など) は、文字列として検証する
+            foreach ([0, 1] as $index) {
+                if ($value[$index] instanceof \Stringable) {
+                    $value[$index] = (string)$value[$index];
+                }
+            }
             // 座標値は数値のみ許可する (SQLインジェクション対策)
             if (!$this->isFiniteNumeric($value[0]) || !$this->isFiniteNumeric($value[1])) {
                 throw new \InvalidArgumentException(
