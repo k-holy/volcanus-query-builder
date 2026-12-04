@@ -540,4 +540,46 @@ class SqliteParameterBuilderTest extends TestCase
         $this->assertEquals("datetime('2013-01-02'') OR 1=1 OR datetime(''')", $builder->toTimestamp("2013-01-02') OR 1=1 OR datetime('"));
     }
 
+    public function testToIntAcceptsStringable()
+    {
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $this->assertEquals('123', $builder->toInt(self::createStringable('123')));
+        $this->assertEquals('NULL', $builder->toInt(self::createStringable('')));
+    }
+
+    public function testToFloatAcceptsStringable()
+    {
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $this->assertEquals('1.5', $builder->toFloat(self::createStringable('1.5')));
+        $this->assertEquals('NULL', $builder->toFloat(self::createStringable('')));
+    }
+
+    public function testToIntRaiseExceptionWhenStringableIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $builder->toInt(self::createStringable('1 OR 1=1'));
+    }
+
+    public function testToFloatRaiseExceptionWhenStringableIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new SqliteParameterBuilder(new PdoDriver($this->getPdo(), new SqliteMetaDataProcessor()));
+        $builder->toFloat(self::createStringable('1 OR 1=1'));
+    }
+
+    private static function createStringable(string $value): \Stringable
+    {
+        return new class($value) implements \Stringable {
+            public function __construct(private string $value)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->value;
+            }
+        };
+    }
+
 }

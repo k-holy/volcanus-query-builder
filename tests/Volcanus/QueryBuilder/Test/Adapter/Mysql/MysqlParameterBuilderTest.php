@@ -893,4 +893,72 @@ class MysqlParameterBuilderTest extends TestCase
         $builder->toGeometry([NAN, 35.675888]);
     }
 
+    public function testToIntAcceptsStringable()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('123', $builder->toInt(self::createStringable('123')));
+        $this->assertEquals('-1', $builder->toInt(self::createStringable(' -1 ')));
+        $this->assertEquals('NULL', $builder->toInt(self::createStringable('')));
+    }
+
+    public function testToFloatAcceptsStringable()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals('1.5', $builder->toFloat(self::createStringable('1.5')));
+        $this->assertEquals('NULL', $builder->toFloat(self::createStringable('')));
+    }
+
+    #[DataProvider('provideInvalidNumericStringables')]
+    public function testToIntRaiseExceptionWhenStringableIsNotNumeric(\Stringable $value)
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toInt($value);
+    }
+
+    #[DataProvider('provideInvalidNumericStringables')]
+    public function testToFloatRaiseExceptionWhenStringableIsNotNumeric(\Stringable $value)
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toFloat($value);
+    }
+
+    public function testToGeometryAcceptsStringableCoordinates()
+    {
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $this->assertEquals("ST_GeomFromText('POINT(139.691706 35.689487)')",
+            $builder->toGeometry([self::createStringable('139.691706'), self::createStringable(' 35.689487 ')]));
+    }
+
+    public function testToGeometryRaiseExceptionWhenStringableCoordinateIsNotNumeric()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $builder = new MysqlParameterBuilder(new PdoDriver($this->getPdo(), new MysqlMetaDataProcessor()));
+        $builder->toGeometry([self::createStringable('139.691706'), self::createStringable("35)'), ('0 0")]);
+    }
+
+    public static function provideInvalidNumericStringables(): array
+    {
+        return [
+            [self::createStringable('1 OR 1=1')],
+            [self::createStringable('1; DROP TABLE users')],
+            [self::createStringable('abc')],
+        ];
+    }
+
+    private static function createStringable(string $value): \Stringable
+    {
+        return new class($value) implements \Stringable {
+            public function __construct(private string $value)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->value;
+            }
+        };
+    }
+
 }
